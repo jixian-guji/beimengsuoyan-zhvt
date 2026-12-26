@@ -491,8 +491,22 @@ def main():
 
     npad = pad_toc(toc_path)
     print("目录定长补齐：%d 条 → 13 字，页码纵对齐" % npad, flush=True)
+
     toc_text = toc_path.read_text(encoding="utf-8")
     (OUT / "mulu.toc").write_text(toc_text, encoding="utf-8")
+
+    # 正文改用 \input{mulu.toc} 重编，使嵌入目录也显示对齐的页码
+    tex2 = (head("北夢瑣言")
+            .replace("\n\\tableofcontents\n", "\n" + TOC_PREAMBLE_EXTRA + "\n\\tableofcontents\n")
+            + "\n" + "\n".join(body) + "\n\\end{document}\n")
+    tex_path.write_text(tex2, encoding="utf-8")
+    pages, lg = compile_tex(tex_path, "beimengsuoyan")
+    over = lg.count("Overfull")
+    missing = lg.count("Missing character")
+    err = len(re.findall(r"^!", lg, re.M))
+    print("正文(重编): %d 页 (Overfull %d / Missing %d / Error %d)" %
+          (pages, over, missing, err), flush=True)
+
     mulu = (head("北夢瑣言　總目")
             .replace("\n\\tableofcontents\n", "\n" + TOC_PREAMBLE_EXTRA + "\n\\tableofcontents\n")
             + "\n\\end{document}\n")

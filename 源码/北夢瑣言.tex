@@ -79,6 +79,14 @@
 \ExplSyntaxOff
 
 \maketitle
+
+\RenewDocumentCommand \tableofcontents { } {
+  \clearpage
+  目錄
+  \input{mulu.toc}
+  \clearpage
+}
+
 \tableofcontents
 
 \juan{序}{序}
